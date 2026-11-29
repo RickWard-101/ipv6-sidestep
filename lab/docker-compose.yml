@@ -24,6 +24,11 @@ services:
     command: sh -c "
       apk add --no-cache iputils &&
       tail -f /dev/null"
+    volumes:
+      - ../detector:/detector
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
     networks:
       lab:
         ipv6_address: fd00::20
@@ -35,12 +40,30 @@ services:
       sh -c "apt-get update && apt-get install -y iproute2 iputils-ping &&
              pip install scapy &&
              tail -f /dev/null"
+    volumes:
+      - ../attacks:/attacks 
     cap_add:
       - NET_ADMIN
       - NET_RAW
     networks:
       lab:
         ipv6_address: fd00::30
+
+  monitor:
+    image: python:3.11-slim   
+    container_name: monitor
+    command: >
+      sh -c "apt-get update && apt-get install -y iproute2 iputils-ping libpcap-dev &&
+             pip install scapy &&
+             tail -f /dev/null"
+    volumes:
+      - ../detector:/detector
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      lab:
+        ipv6_address: fd00::40
 
 networks:
   lab:
