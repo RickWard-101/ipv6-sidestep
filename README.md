@@ -19,7 +19,7 @@ The lab simulates a small corporate network using a shared Layer 2 Docker bridge
 
 1. Clone this repository and navigate to the lab folder `cd lab` 
 
-2. Start the containers in the background `docker compose up -d` (Wait ~15 seconds for the containers to download packages and start).
+2. Start the lab using the automation script:`./lab/scripts/start.sh`
 
 3. Verify the victim's legitimate default route: `docker exec victim ip -6 route` You should see a default route pointing to the real router (fd00::10 or a link-local address).
 
@@ -44,13 +44,14 @@ exit
 docker exec victim ip -6 route
 ```
 
-# The Defense (Coming Soon)
+__Closing Docker and Laboratory__
+
+Close the lab using the automation script:`./lab/scripts/start.sh`
 
 
 
 
-
-Concepts Covered
+###Concepts Covered
 
     IPv6 SLAAC (Stateless Address Autoconfiguration)
 
