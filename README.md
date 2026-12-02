@@ -62,7 +62,7 @@ Terminal 2 will hang for a moment. If you check the victim's IPs `docker exec vi
 
 When you are done experimenting, tear down the containers and clean up the network using the teardown script: `./lab/scripts/teardown.sh`
 
-#Concepts Covered
+# Concepts Covered
 
 -> IPv6 SLAAC (Stateless Address Autoconfiguration)
 
@@ -77,6 +77,6 @@ When you are done experimenting, tear down the containers and clean up the netwo
 -> Network Intrusion Detection (NIDS)
 
 
-#Disclaimer
+# Disclaimer
 
-#This project is for educational purposes only. Do not use these techniques on networks you do not own or have permission to test.
+# This project is for educational purposes only. Do not use these techniques on networks you do not own or have permission to test.
