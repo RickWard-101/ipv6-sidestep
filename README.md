@@ -1,6 +1,6 @@
 # IPv6 Sidestep: Rogue RA Lab & Detector
 
-This project is a 4-node Docker lab that reproduces a real-world IPv6 local network vulnerability: **Rogue Router Advertisements (RA)**, and provides a lightweight **Network Intrusion Detection System (NIDS)** to catch the attack.
+This project is a 4-node Docker lab that reproduces real-world IPv6 local network vulnerabilities: **Rogue Router Advertisements (RA)** and **Duplicate Address Detection (DAD) DoS**. It also provides a lightweight **Network Intrusion Detection System (NIDS)** to catch the attacks.
 
 It demonstrates why "we only use IPv4" is not a defense. Modern operating systems have IPv6 enabled by default, and they blindly trust RA messages to configure their default gateway. An attacker on the same Layer 2 segment can forge an RA to intercept traffic (Man-in-the-Middle).
 
@@ -8,57 +8,75 @@ It demonstrates why "we only use IPv4" is not a defense. Modern operating system
 
 The lab simulates a small corporate network using a shared Layer 2 Docker bridge (`fd00::/64`):
 
-*   **`router`**: Uses `radvd` to legitimately advertise the network prefix.
-*   **`victim`**: A normal host that automatically configures its IP and default route via SLAAC.
-*   **`attacker`**: Uses Python/Scapy to forge a malicious RA with a "High" router preference, tricking the victim into using the attacker as its gateway.
-*   **`monitor`**: A Security IDS (Intrusion Detection System) that sniffs the network for anomalies and alerts when multiple routers are detected.
+*   **`router`**: Uses `radvd` to legitimately advertise the network prefix (`fd00::10`).
+*   **`victim`**: A normal host that automatically configures its IP and default route via SLAAC (`fd00::20`).
+*   **`attacker`**: Uses Python/Scapy to forge malicious packets (`fd00::30`).
+*   **`monitor`**: A Security IDS that sniffs the network for anomalies and alerts when multiple routers are detected (`fd00::40`).
 
 ## How to Run the Lab
 
 **Prerequisites:** Docker and Docker Compose installed.
 
-1. Clone this repository and navigate to the lab folder `cd lab` 
+1. Clone this repository: `git clone https://github.com/YOUR_USERNAME/ipv6-sidestep.git` and after that `cd ipv6-sidestep` .
 
-2. Start the lab using the automation script:`./lab/scripts/start.sh`
+2. Start the lab using the automation script:`./lab/scripts/start.sh` (This script will start the containers and print a table with all the IPv6 addresses).
 
-3. Verify the victim's legitimate default route: `docker exec victim ip -6 route` You should see a default route pointing to the real router (fd00::10 or a link-local address).
+3. Verify the victim's legitimate default route: `docker exec victim ip -6 route` You should see a default route pointing to the real router.
 
-## Running the Attack & Defense
 
-To see the attack in action, you will need two terminal windows.
+# Attack 1: Rogue Router Advertisement (MitM)
 
-__Terminal 1 (The Defense)__ 
-start the network monitor: `docker exec -it monitor python3 /detector/nd_monitor.py`
+This attack tricks the victim into using the attacker as its default gateway. You will need two terminal windows.
 
-The monitor will start listening for Router Advertisements.
+__Terminal 1 (The Defense)__
+Start the network monitor to watch for anomalies:
+`docker exec -it monitor python3 /detector/nd_monitor.py`
 
 __Terminal 2 (The Attack)__
 Launch the rogue RA script from the attacker container:
-1. Enter the attacker container: `docker exec -it attacker bash` 
-    
-2. Run the Scapy attack script (located in the /attacks folder): `python3 /rogue_ra.py`
+`docker exec attacker python3 /attacks/rogue_ra.py`
 
-3. Exit the attacker container and check the victim's routing table again: 
-``` 
-exit
-docker exec victim ip -6 route
-```
-
-__Closing Docker and Laboratory__
-
-Close the lab using the automation script:`./lab/scripts/start.sh`
+The Result:
+Go back to Terminal 1. The monitor will flash a red [ALERT] ROGUE RA DETECTED! warning. Check the victim's routing table `docker exec victim ip -6 route`. It is now routing traffic through the attacker's link-local address.
 
 
+# Attack 2: DAD DoS (Denial of Service)
+
+This attack prevents new devices from joining the network by flooding fake Neighbor Advertisements. Keep two terminal windows open.
+
+__Terminal 1 (The Attack)__
+Start the DAD DoS script:
+`docker exec -it attacker python3 /attacks/dad_dos.py`
+
+__Terminal 2 (The Victim)__
+Force the victim to try and claim a new IP address (fd00::99):
+`docker exec victim ip -6 addr add fd00::99/64 dev eth0`
+
+The Result:
+
+Terminal 1 will print that it intercepted the DAD request and defended the IP.
+Terminal 2 will hang for a moment. If you check the victim's IPs `docker exec victim ip -6 addr`, fd00::99 will be missing because the victim gave up.
 
 
-###Concepts Covered
+## Closing the Lab
 
-    IPv6 SLAAC (Stateless Address Autoconfiguration)
+When you are done experimenting, tear down the containers and clean up the network using the teardown script: `./lab/scripts/teardown.sh`
 
-    ICMPv6 Router Advertisements (RA) and Link-Local addresses
+#Concepts Covered
 
-    Layer 2 vs Layer 3 adjacency
+-> IPv6 SLAAC (Stateless Address Autoconfiguration)
 
-    Packet crafting with Scapy
+-> ICMPv6 Router Advertisements (RA) and Link-Local addresses
 
-    Network Intrusion Detection (NIDS)
+-> Neighbor Discovery (ND) and Duplicate Address Detection (DAD)
+
+-> Layer 2 vs Layer 3 adjacency
+
+-> Packet crafting with Scapy
+
+-> Network Intrusion Detection (NIDS)
+
+
+#Disclaimer
+
+#This project is for educational purposes only. Do not use these techniques on networks you do not own or have permission to test.
