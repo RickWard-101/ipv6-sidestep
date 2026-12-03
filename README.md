@@ -17,14 +17,14 @@ The lab simulates a small corporate network using a shared Layer 2 Docker bridge
 
 **Prerequisites:** Docker and Docker Compose installed.
 
-1. Clone this repository: `git clone https://github.com/YOUR_USERNAME/ipv6-sidestep.git` and after that `cd ipv6-sidestep` .
+1. Clone this repository: `git clone https://github.com/RickWard-101/ipv6-sidestep.git` and after that `cd ipv6-sidestep` .
 
 2. Start the lab using the automation script:`./lab/scripts/start.sh` (This script will start the containers and print a table with all the IPv6 addresses).
 
 3. Verify the victim's legitimate default route: `docker exec victim ip -6 route` You should see a default route pointing to the real router.
 
 
-# Attack 1: Rogue Router Advertisement (MitM)
+## Attack 1: Rogue Router Advertisement (MitM)
 
 This attack tricks the victim into using the attacker as its default gateway. You will need two terminal windows.
 
@@ -40,7 +40,7 @@ The Result:
 Go back to Terminal 1. The monitor will flash a red [ALERT] ROGUE RA DETECTED! warning. Check the victim's routing table `docker exec victim ip -6 route`. It is now routing traffic through the attacker's link-local address.
 
 
-# Attack 2: DAD DoS (Denial of Service)
+## Attack 2: DAD DoS (Denial of Service)
 
 This attack prevents new devices from joining the network by flooding fake Neighbor Advertisements. Keep two terminal windows open.
 
@@ -63,7 +63,6 @@ Terminal 2 will hang for a moment. If you check the victim's IPs `docker exec vi
 When you are done experimenting, tear down the containers and clean up the network using the teardown script: `./lab/scripts/teardown.sh`
 
 # Concepts Covered
-
 -> IPv6 SLAAC (Stateless Address Autoconfiguration)
 
 -> ICMPv6 Router Advertisements (RA) and Link-Local addresses
@@ -78,5 +77,4 @@ When you are done experimenting, tear down the containers and clean up the netwo
 
 
 # Disclaimer
-
-# This project is for educational purposes only. Do not use these techniques on networks you do not own or have permission to test.
+This project is for educational purposes only. Do not use these techniques on networks you do not own or have permission to test.
