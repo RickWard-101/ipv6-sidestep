@@ -37,7 +37,7 @@ services:
     image: python:3.11-slim
     container_name: attacker
     command: >
-      sh -c "apt-get update && apt-get install -y iproute2 iputils-ping &&
+      sh -c "apt-get update && apt-get install -y iproute2 iputils-ping libpcap-dev &&
              pip install scapy &&
              tail -f /dev/null"
     volumes:

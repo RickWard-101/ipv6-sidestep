@@ -62,6 +62,9 @@ The Result:
 Terminal 1 will print that it intercepted the DAD request and defended the IP.
 Terminal 2 will hang for a moment. If you check the victim's IPs `docker exec victim ip -6 addr`, fd00::99 will be missing because the victim gave up.
 
+To see the attack work properly, you need to make the victim try to claim a brand new IP that it has never seen before.
+Go to your victim terminal and try a completely random new IP, like .200:
+`docker exec victim ip -6 addr add fd00::200/64 dev eth0` You will the the attacker will have a prompt saying `[!] Intercepted DAD request for fd00::200`
 
 ## Closing the Lab
 
