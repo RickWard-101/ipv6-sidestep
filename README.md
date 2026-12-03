@@ -39,6 +39,11 @@ Launch the rogue RA script from the attacker container:
 The Result:
 Go back to Terminal 1. The monitor will flash a red [ALERT] ROGUE RA DETECTED! warning. Check the victim's routing table `docker exec victim ip -6 route`. It is now routing traffic through the attacker's link-local address.
 
+When Linux received the attacker's fake RA, it didn't delete the real router. Instead, it thought: 
+"Cool, now I have two routers with the same priority. I'll perform load balancing (ECMP – Equal-Cost Multi-Path) and split my traffic between the two."
+
+If you get the victim to ping the internet at this point, half of the packets will go to the real router, while the other half will land right in the attacker's lap.
+Since the attacker isn't forwarding the packets (they are merely listening), half of the ping requests will fail. But the damage is done. The attacker now has access to the victim's traffic.
 
 ## Attack 2: DAD DoS (Denial of Service)
 
